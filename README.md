@@ -3,7 +3,7 @@
 Corrective Action Request app for Acme Rockets. Local-only MVP: ASP.NET Core (.NET 10) with Clean Architecture, an Angular 20 client served from the same origin, SQLite, local files.
 
 ## Run it
-Prerequisites: .NET 10 SDK, Node 22, PowerShell.
+Prerequisites: .NET 10 SDK, Node 22, PowerShell, SQL Server LocalDB (installed with Visual Studio; check with `sqllocaldb info`).
 
 ```powershell
 ./scripts/run.ps1            # API on https://localhost:5001
@@ -38,6 +38,20 @@ Car.Web  ->  Car.Infrastructure  ->  Car.Application  ->  Car.Domain
 3. **Infrastructure**: an `IEntityTypeConfiguration<T>` inside your own `Car.Infrastructure/<Slice>` folder if you add a table, and register services in your `<Slice>Module` (found automatically).
 4. **Web**: add a route in `Car.Web/Endpoints/<Slice>/<Slice>Endpoints.cs`. It sits inside the authenticated group.
 5. **Client**: a page under `client/src/app/features/<slice>`.
+
+## Database (SQL Server LocalDB)
+The app uses the connection string `ConnectionStrings:Car` in `src/Car.Web/appsettings.json` (default: LocalDB, database `CarDb`). On start the app creates the database, every table and the seed data if missing (always in Development; in any environment while `Database:SeedOnStart` is true in `appsettings.json`). The log lines `Database CarDb is ready.` and `Seed data is in place.` confirm it. In SSMS connect to `(localdb)\MSSQLLocalDB`, press refresh and open `CarDb`. To use another server, set the connection string with user-secrets or the `ConnectionStrings__Car` environment variable. After a model change, drop the database (`DROP DATABASE CarDb` in SSMS) and start the app again. Automated tests use in-memory SQLite (`Database:Provider` = `Sqlite`).
+
+## Seed data (Development only)
+On startup in Development, every table is filled with synthetic data (safe to run again; drop the `CarDb` database after model changes). Each slice has its own seeder: `Access` 4 users, `Raise` 5 CARs plus the number counter, `Evidence` 3 attachment rows (no real files), `Activity` history and notifications that match the CARs.
+
+| User | Role | Password (dev only) |
+|---|---|---|
+| asha | Initiator | `demo-password` |
+| dev, ravi | Owner | `demo-password` |
+| meera | Approver | `demo-password` |
+
+To seed more, add a class implementing `IDataSeeder` in your own slice folder; it is found automatically.
 
 ## Staying out of each other's way (see docs/decisions/0005-slice-contracts.md)
 - **The CAR** (`CarRequest`, `CarStatus`) is in `Car.Domain/Common`: Raise edits the description fields, Workflow edits status and owner. Other slices use its `Id` only.

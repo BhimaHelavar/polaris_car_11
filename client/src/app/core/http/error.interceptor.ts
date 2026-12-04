@@ -14,7 +14,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 && !req.url.endsWith('/me')) {
+      if (error.status === 401 && !isAuthProbe(req.url)) {
         auth.clear();
         void router.navigate(['/login']);
       } else {
@@ -27,3 +27,8 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     }),
   );
 };
+
+/** Asking who I am, or trying to sign in, is expected to answer 401 and must not bounce the user. */
+function isAuthProbe(url: string): boolean {
+  return url.endsWith('/me') || url.endsWith('/auth/login');
+}
