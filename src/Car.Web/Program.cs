@@ -32,6 +32,9 @@ app.UseAuthorization();
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapEndpointGroups();
 
+// Sign-in and sign-out sit outside /api (see IAnonymousEndpointGroup).
+app.MapAnonymousEndpointGroups();
+
 // Health endpoints are the only anonymous routes besides the Angular files.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
@@ -39,16 +42,15 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Angular routes fall back to index.html. API and health paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api/|health).*$)}", "index.html").AllowAnonymous();
 
-// Temporary: the first slice that adds migrations replaces this (see docs/decisions/0002).
+// Create the database (see docs/decisions/0002) and fill it with synthetic data.
+// Development and Testing only; seeders are safe to run again.
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {
-    using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
-}
+    using (var scope = app.Services.CreateScope())
+    {
+        scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
+    }
 
-// Development only: fill every table with synthetic starting data (safe to run again).
-if (app.Environment.IsDevelopment())
-{
     await app.Services.SeedDevelopmentDataAsync();
 }
 

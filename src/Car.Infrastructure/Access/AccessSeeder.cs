@@ -19,15 +19,7 @@ public sealed class AccessSeeder : IDataSeeder
 
         foreach (var user in SeedUsers.All)
         {
-            db.Set<AppUser>().Add(new AppUser
-            {
-                Id = user.Id,
-                UserName = user.UserName,
-                DisplayName = user.DisplayName,
-                Role = user.Role,
-                PasswordHash = PasswordHasher.Hash(SeedUsers.DemoPassword),
-                IsActive = true,
-            });
+            db.Set<AppUser>().Add(AppUser.Create(user.UserName, user.DisplayName, user.Role, PasswordHasher.Hash(SeedUsers.DemoPassword), user.Id));
         }
     }
 }

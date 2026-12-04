@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { NAV_ITEMS } from '../../app.routes';
 
@@ -13,4 +13,10 @@ import { NAV_ITEMS } from '../../app.routes';
 export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly nav = NAV_ITEMS;
+  private readonly router = inject(Router);
+
+  protected async signOut(): Promise<void> {
+    await this.auth.signOut().catch(() => undefined);
+    await this.router.navigate(['/login']);
+  }
 }
