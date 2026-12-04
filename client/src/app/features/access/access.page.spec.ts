@@ -50,7 +50,7 @@ describe('AccessPage', () => {
       .flush({ id: '1', displayName: 'Asha Rao', role: 'Car.Initiator' });
     await fixture.whenStable();
 
-    expect(navigate).toHaveBeenCalledWith('/cars');
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
   });
 
   it('shows the server message when sign-in is refused', async () => {
