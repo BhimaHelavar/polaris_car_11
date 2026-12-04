@@ -33,7 +33,8 @@
             "outputPath": {
               "base": "../src/Car.Web/wwwroot",
               "browser": ""
-            }
+            },
+            "deleteOutputPath": false
           },
           "configurations": {
             "production": {
