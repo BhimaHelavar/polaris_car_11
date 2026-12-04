@@ -1,6 +1,5 @@
 using Car.Application.Abstractions;
 using Car.Application.Messaging;
-using Car.Domain.Access;
 using Car.Domain.Common;
 using Car.Domain.Security;
 using Microsoft.EntityFrameworkCore;
@@ -22,7 +21,7 @@ public sealed record CarDetails(
     string? OwnerName,
     bool CanEdit);
 
-public sealed class GetCarHandler(IAppDbContext db, ICurrentUser user)
+public sealed class GetCarHandler(IAppDbContext db, ICurrentUser user, IUserDirectory users)
     : ICommandHandler<GetCarQuery, CarDetails>
 {
     public async Task<Result<CarDetails>> HandleAsync(GetCarQuery query, CancellationToken cancellationToken)
@@ -33,10 +32,8 @@ public sealed class GetCarHandler(IAppDbContext db, ICurrentUser user)
             return Result.Failure<CarDetails>(RaiseErrors.NotFound());
         }
 
-        var ids = new[] { car.InitiatorId, car.OwnerId ?? string.Empty };
-        var names = await db.Set<AppUser>().AsNoTracking()
-            .Where(u => ids.Contains(u.Id))
-            .ToDictionaryAsync(u => u.Id, u => u.DisplayName, cancellationToken);
+        var initiator = await users.FindAsync(car.InitiatorId, cancellationToken);
+        var owner = car.OwnerId is null ? null : await users.FindAsync(car.OwnerId, cancellationToken);
 
         var open = car.Status is not (CarStatus.Closed or CarStatus.Cancelled);
         var allowed = user.Id == car.InitiatorId || user.IsInRole(Roles.Approver);
@@ -50,8 +47,8 @@ public sealed class GetCarHandler(IAppDbContext db, ICurrentUser user)
             car.Status.ToString(),
             car.DueDate,
             car.CreatedAt,
-            names.GetValueOrDefault(car.InitiatorId, car.InitiatorId),
-            car.OwnerId is null ? null : names.GetValueOrDefault(car.OwnerId, car.OwnerId),
+            initiator?.DisplayName ?? car.InitiatorId,
+            car.OwnerId is null ? null : owner?.DisplayName ?? car.OwnerId,
             open && allowed));
     }
 }
