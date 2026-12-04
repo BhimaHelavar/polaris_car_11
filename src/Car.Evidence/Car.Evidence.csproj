@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The Evidence slice as one module: its rules (Domain), use cases (Application), table mapping and file
+    store (Infrastructure) and HTTP routes (Endpoints). Car.Web only calls AddEvidence and MapEvidenceEndpoints.
+    It needs the ASP.NET framework for the routes and uploads, but it never references Car.Web.
+  -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Car.Domain\Car.Domain.csproj" />
+    <ProjectReference Include="..\Car.Application\Car.Application.csproj" />
+    <ProjectReference Include="..\Car.Infrastructure\Car.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

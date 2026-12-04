@@ -3,12 +3,14 @@
     <Project Path="src/Car.Domain/Car.Domain.csproj" />
     <Project Path="src/Car.Application/Car.Application.csproj" />
     <Project Path="src/Car.Infrastructure/Car.Infrastructure.csproj" />
+    <Project Path="src/Car.Evidence/Car.Evidence.csproj" />
     <Project Path="src/Car.Web/Car.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Car.Domain.Tests/Car.Domain.Tests.csproj" />
     <Project Path="tests/Car.Application.Tests/Car.Application.Tests.csproj" />
     <Project Path="tests/Car.Infrastructure.Tests/Car.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Car.Evidence.Tests/Car.Evidence.Tests.csproj" />
     <Project Path="tests/Car.Architecture.Tests/Car.Architecture.Tests.csproj" />
     <Project Path="tests/Car.Web.Tests/Car.Web.Tests.csproj" />
   </Folder>
