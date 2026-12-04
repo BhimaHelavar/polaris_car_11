@@ -13,7 +13,19 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("Car")
             ?? throw new InvalidOperationException("ConnectionStrings:Car is not configured.");
 
-        services.AddDbContext<CarDbContext>(options => options.UseSqlite(connectionString));
+        var useSqlite = string.Equals(configuration["Database:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase);
+
+        services.AddDbContext<CarDbContext>(options =>
+        {
+            if (useSqlite)
+            {
+                options.UseSqlite(connectionString);
+            }
+            else
+            {
+                options.UseSqlServer(connectionString);
+            }
+        });
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<CarDbContext>());
 
         var modules = typeof(DependencyInjection).Assembly.GetTypes()

@@ -3,7 +3,7 @@
 Corrective Action Request app for Acme Rockets. Local-only MVP: ASP.NET Core (.NET 10) with Clean Architecture, an Angular 20 client served from the same origin, SQLite, local files.
 
 ## Run it
-Prerequisites: .NET 10 SDK, Node 22, PowerShell.
+Prerequisites: .NET 10 SDK, Node 22, PowerShell, SQL Server LocalDB (installed with Visual Studio; check with `sqllocaldb info`).
 
 ```powershell
 ./scripts/run.ps1            # API on https://localhost:5001
@@ -39,8 +39,11 @@ Car.Web  ->  Car.Infrastructure  ->  Car.Application  ->  Car.Domain
 4. **Web**: add a route in `Car.Web/Endpoints/<Slice>/<Slice>Endpoints.cs`. It sits inside the authenticated group.
 5. **Client**: a page under `client/src/app/features/<slice>`.
 
+## Database (SQL Server LocalDB)
+The app uses the connection string `ConnectionStrings:Car` in `src/Car.Web/appsettings.json` (default: LocalDB, database `CarDb`). In Development the app creates the database, every table and the seed data on first start. In SSMS connect to `(localdb)\MSSQLLocalDB`, press refresh and open `CarDb`. To use another server, set the connection string with user-secrets or the `ConnectionStrings__Car` environment variable. After a model change, drop the database (`DROP DATABASE CarDb` in SSMS) and start the app again. Automated tests use in-memory SQLite (`Database:Provider` = `Sqlite`).
+
 ## Seed data (Development only)
-On startup in Development, every table is filled with synthetic data (safe to run again; delete `car.db` after model changes). Each slice has its own seeder: `Access` 4 users, `Raise` 5 CARs plus the number counter, `Evidence` 3 attachment rows (no real files), `Activity` history and notifications that match the CARs.
+On startup in Development, every table is filled with synthetic data (safe to run again; drop the `CarDb` database after model changes). Each slice has its own seeder: `Access` 4 users, `Raise` 5 CARs plus the number counter, `Evidence` 3 attachment rows (no real files), `Activity` history and notifications that match the CARs.
 
 | User | Role | Password (dev only) |
 |---|---|---|
