@@ -25,10 +25,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Car.slnx --verbosity normal
       - name: Format check
-        run: dotnet format Car.slnx --verify-no-changes --verbosity minimal
+        run: dotnet format Car.slnx --no-restore --verify-no-changes --verbosity minimal
       - name: Build
-        run: dotnet build Car.slnx -c Release
+        run: dotnet build Car.slnx -c Release --no-restore
       - name: Test (includes slice isolation and endpoint security)
         run: dotnet test Car.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
       - name: Vulnerable packages
