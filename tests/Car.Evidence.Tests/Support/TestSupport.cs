@@ -53,6 +53,7 @@ public sealed class EvidenceWebFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.UseSetting("Database:Provider", "Sqlite");
         builder.UseSetting("ConnectionStrings:Car", $"Data Source={_dbPath}");
     }
 

@@ -241,15 +241,13 @@ describe('EvidencePanel remove', () => {
     button(host, 'Remove').click();
     await detect();
     button(host, 'Confirm remove').click();
-    http
-      .expectOne({ method: 'DELETE', url: '/api/v1/attachments/a1' })
-      .flush(
-        {
-          title: 'evidence.car_locked',
-          detail: 'This CAR is closed or cancelled, so files can no longer be removed.',
-        },
-        { status: 409, statusText: 'Conflict' },
-      );
+    http.expectOne({ method: 'DELETE', url: '/api/v1/attachments/a1' }).flush(
+      {
+        title: 'evidence.car_locked',
+        detail: 'This CAR is closed or cancelled, so files can no longer be removed.',
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
     await detect();
 
     expect(host.textContent).toContain('closed or cancelled');

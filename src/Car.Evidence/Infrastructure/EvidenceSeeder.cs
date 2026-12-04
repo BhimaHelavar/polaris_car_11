@@ -1,10 +1,11 @@
 using Car.Application.Abstractions;
 using Car.Domain.Common;
-using Car.Domain.Evidence;
+using Car.Evidence.Domain;
+using Car.Infrastructure;
 using Car.Infrastructure.Seeding;
 using Microsoft.EntityFrameworkCore;
 
-namespace Car.Infrastructure.Evidence;
+namespace Car.Evidence.Infrastructure;
 
 /// <summary>Three attachment rows on two CARs. Only the database rows are seeded; no real files are written.</summary>
 public sealed class EvidenceSeeder : IDataSeeder
@@ -41,7 +42,7 @@ public sealed class EvidenceSeeder : IDataSeeder
             Id = Guid.NewGuid(),
             CarId = car.Id,
             FileName = fileName,
-            StoredName = Guid.NewGuid().ToString("N") + Path.GetExtension(fileName),
+            StoredName = Guid.NewGuid().ToString("N"),
             ContentType = contentType,
             SizeBytes = size,
             UploadedBy = uploadedBy,
