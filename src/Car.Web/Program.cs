@@ -3,6 +3,7 @@ using Car.Web;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
+//Program
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCarPlatform();
