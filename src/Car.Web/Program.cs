@@ -4,6 +4,7 @@ using Car.Infrastructure.Persistence;
 using Car.Web.Endpoints;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 
 //Program
 var builder = WebApplication.CreateBuilder(args);
@@ -33,6 +34,9 @@ app.UseAuthorization();
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapEndpointGroups();
 
+// Sign-in and sign-out sit outside /api (see IAnonymousEndpointGroup).
+app.MapAnonymousEndpointGroups();
+
 // Health endpoints are the only anonymous routes besides the Angular files.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
@@ -40,11 +44,19 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Angular routes fall back to index.html. API and health paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api/|health).*$)}", "index.html").AllowAnonymous();
 
-// Temporary: the first slice that adds migrations replaces this (see docs/decisions/0002).
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+// Create the database (see docs/decisions/0002) and fill it with synthetic data. Seeders are safe to run again.
+// Runs in Development and Testing, and in any environment when Database:SeedOnStart is true (the local default).
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing") || app.Configuration.GetValue<bool>("Database:SeedOnStart"))
 {
-    using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<CarDbContext>();
+        db.Database.EnsureCreated();
+        app.Logger.LogInformation("Database {Database} is ready.", db.Database.GetDbConnection().Database);
+    }
+
+    await app.Services.SeedDevelopmentDataAsync();
+    app.Logger.LogInformation("Seed data is in place.");
 }
 
 app.Run();
