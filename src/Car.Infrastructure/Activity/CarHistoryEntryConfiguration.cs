@@ -2,7 +2,7 @@ using Car.Domain.Activity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Car.Infrastructure.Persistence.Configurations;
+namespace Car.Infrastructure.Activity;
 
 public sealed class CarHistoryEntryConfiguration : IEntityTypeConfiguration<CarHistoryEntry>
 {

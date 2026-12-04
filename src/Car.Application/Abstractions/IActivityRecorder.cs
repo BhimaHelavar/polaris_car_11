@@ -16,4 +16,7 @@ public sealed record ActivityEntry(
 public interface IActivityRecorder
 {
     void Record(ActivityEntry entry);
+
+    /// <summary>Queues a notification for one user. Like <see cref="Record"/>, it never saves.</summary>
+    void Notify(string userId, Guid carId, string message);
 }
