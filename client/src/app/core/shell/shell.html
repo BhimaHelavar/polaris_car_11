@@ -1,0 +1,12 @@
+<header class="top">
+  <strong>CAR</strong>
+  <nav aria-label="Main">
+    @for (item of nav; track item.path) {
+      <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+    }
+  </nav>
+  <span class="user">{{ auth.user()?.name ?? 'Signed out' }}</span>
+</header>
+<main>
+  <router-outlet />
+</main>

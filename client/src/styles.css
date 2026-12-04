@@ -1,0 +1,15 @@
+:root {
+  --text: #1b1f24;
+  --muted: #5b6570;
+  --border: #d0d7de;
+  --accent: #0b5fd6;
+  --accent-soft: #e6efff;
+  --danger: #b42318;
+  --ok: #0a7a3d;
+  --warn: #8a5a00;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+}

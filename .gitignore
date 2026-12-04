@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+*.user
+*.db
+*.db-shm
+*.db-wal
+TestResults/
+coverage/
+node_modules/
+.angular/
+client/dist/
+src/Car.Web/wwwroot/*
+!src/Car.Web/wwwroot/.gitkeep
+secrets.json
+.env
+*.log

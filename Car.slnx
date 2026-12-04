@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Car.SharedKernel/Car.SharedKernel.csproj" />
+    <Project Path="src/Car.Access/Car.Access.csproj" />
+    <Project Path="src/Car.Raise/Car.Raise.csproj" />
+    <Project Path="src/Car.Workflow/Car.Workflow.csproj" />
+    <Project Path="src/Car.Evidence/Car.Evidence.csproj" />
+    <Project Path="src/Car.Activity/Car.Activity.csproj" />
+    <Project Path="src/Car.Web/Car.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Car.SharedKernel.Tests/Car.SharedKernel.Tests.csproj" />
+    <Project Path="tests/Car.Access.Tests/Car.Access.Tests.csproj" />
+    <Project Path="tests/Car.Raise.Tests/Car.Raise.Tests.csproj" />
+    <Project Path="tests/Car.Workflow.Tests/Car.Workflow.Tests.csproj" />
+    <Project Path="tests/Car.Evidence.Tests/Car.Evidence.Tests.csproj" />
+    <Project Path="tests/Car.Activity.Tests/Car.Activity.Tests.csproj" />
+    <Project Path="tests/Car.Architecture.Tests/Car.Architecture.Tests.csproj" />
+    <Project Path="tests/Car.Web.Tests/Car.Web.Tests.csproj" />
+  </Folder>
+</Solution>

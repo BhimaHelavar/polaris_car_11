@@ -1,0 +1,28 @@
+# Each slice has one owner. Replace the TODO handles with real GitHub usernames or teams.
+# Changes to shared code, auth, workflow, audit, attachments, notifications and
+# migrations also need a second reviewer (see CONTRIBUTING.md).
+
+/src/Car.SharedKernel/        TODO-tech-lead
+/src/Car.Web/                 TODO-tech-lead
+/.github/                     TODO-tech-lead
+
+/src/Car.Access/              TODO-owner-access
+/tests/Car.Access.Tests/      TODO-owner-access
+
+/src/Car.Raise/               TODO-owner-raise
+/tests/Car.Raise.Tests/       TODO-owner-raise
+
+/src/Car.Workflow/            TODO-owner-workflow
+/tests/Car.Workflow.Tests/    TODO-owner-workflow
+
+/src/Car.Evidence/            TODO-owner-evidence
+/tests/Car.Evidence.Tests/    TODO-owner-evidence
+
+/src/Car.Activity/            TODO-owner-activity
+/tests/Car.Activity.Tests/    TODO-owner-activity
+
+/client/src/app/features/access/    TODO-owner-access
+/client/src/app/features/raise/     TODO-owner-raise
+/client/src/app/features/workflow/  TODO-owner-workflow
+/client/src/app/features/evidence/  TODO-owner-evidence
+/client/src/app/features/activity/  TODO-owner-activity
