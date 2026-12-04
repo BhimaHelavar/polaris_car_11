@@ -10,7 +10,7 @@ public sealed class SignInHandlerTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
     private readonly SqliteFixture _fixture = new();
-    private readonly PasswordHasherAdapter _hasher = new(1000);
+    private readonly PasswordHasherAdapter _hasher = new();
 
     public SignInHandlerTests()
     {

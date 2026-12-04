@@ -4,7 +4,7 @@ namespace Car.Infrastructure.Tests.Access;
 
 public class PasswordHasherTests
 {
-    private readonly PasswordHasherAdapter _hasher = new(1000);
+    private readonly PasswordHasherAdapter _hasher = new();
 
     [Fact]
     public void Correct_password_verifies()
