@@ -1,6 +1,6 @@
-using Car.Infrastructure.Persistence;
 using Car.Application;
 using Car.Infrastructure;
+using Car.Infrastructure.Persistence;
 using Car.Web.Endpoints;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
