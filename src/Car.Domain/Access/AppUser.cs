@@ -32,7 +32,7 @@ public sealed class AppUser
 
     public bool IsActive { get; private set; } = true;
 
-    public static AppUser Create(string userName, string displayName, string role, string passwordHash)
+    public static AppUser Create(string userName, string displayName, string role, string passwordHash, string? id = null)
     {
         Guard.NotNullOrWhiteSpace(userName, nameof(userName));
         Guard.NotNullOrWhiteSpace(displayName, nameof(displayName));
@@ -45,7 +45,7 @@ public sealed class AppUser
 
         return new AppUser
         {
-            Id = Guid.NewGuid().ToString("N"),
+            Id = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : id,
             UserName = userName.Trim().ToLowerInvariant(),
             DisplayName = displayName.Trim(),
             Role = role,

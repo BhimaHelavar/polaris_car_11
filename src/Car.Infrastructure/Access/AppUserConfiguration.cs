@@ -9,12 +9,12 @@ public sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
     public void Configure(EntityTypeBuilder<AppUser> entity)
     {
         entity.ToTable("Users");
-        entity.HasKey(u => u.Id);
-        entity.Property(u => u.Id).HasMaxLength(32);
-        entity.HasIndex(u => u.UserName).IsUnique();
-        entity.Property(u => u.UserName).HasMaxLength(64).IsRequired();
-        entity.Property(u => u.DisplayName).HasMaxLength(100).IsRequired();
-        entity.Property(u => u.Role).HasMaxLength(32).IsRequired();
-        entity.Property(u => u.PasswordHash).HasMaxLength(256).IsRequired();
+        entity.HasKey(e => e.Id);
+        entity.HasIndex(e => e.UserName).IsUnique();
+        entity.Property(e => e.Id).HasMaxLength(64);
+        entity.Property(e => e.UserName).HasMaxLength(64).IsRequired();
+        entity.Property(e => e.DisplayName).HasMaxLength(100).IsRequired();
+        entity.Property(e => e.Role).HasMaxLength(32).IsRequired();
+        entity.Property(e => e.PasswordHash).HasMaxLength(200).IsRequired();
     }
 }

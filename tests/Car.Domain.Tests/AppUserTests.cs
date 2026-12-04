@@ -7,12 +7,12 @@ public class AppUserTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
 
-    private static AppUser NewUser(string role = Roles.Initiator) => AppUser.Create("Asha.Initiator", "Asha Rao", role, "hash");
+    private static AppUser NewUser(string role = Roles.Initiator) => AppUser.Create("Asha", "Asha Rao", role, "hash");
 
     [Fact]
     public void User_name_is_stored_lower_case()
     {
-        Assert.Equal("asha.initiator", NewUser().UserName);
+        Assert.Equal("asha", NewUser().UserName);
     }
 
     [Fact]

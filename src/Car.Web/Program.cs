@@ -1,3 +1,4 @@
+using Car.Infrastructure.Persistence;
 using Car.Application;
 using Car.Infrastructure;
 using Car.Web.Endpoints;
@@ -41,10 +42,16 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Angular routes fall back to index.html. API and health paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api/|health).*$)}", "index.html").AllowAnonymous();
 
-// Create the database and demo data. Development and Testing only; see docs/decisions/0002.
+// Create the database (see docs/decisions/0002) and fill it with synthetic data.
+// Development and Testing only; seeders are safe to run again.
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {
-    await app.Services.InitializeDatabaseAsync();
+    using (var scope = app.Services.CreateScope())
+    {
+        scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
+    }
+
+    await app.Services.SeedDevelopmentDataAsync();
 }
 
 app.Run();

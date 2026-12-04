@@ -26,6 +26,12 @@ public static class DependencyInjection
             module.Register(services, configuration);
         }
 
+        foreach (var seeder in typeof(DependencyInjection).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IDataSeeder).IsAssignableFrom(t)))
+        {
+            services.AddScoped(typeof(IDataSeeder), seeder);
+        }
+
         return services;
     }
 }

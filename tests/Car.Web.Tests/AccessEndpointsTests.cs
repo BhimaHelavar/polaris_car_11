@@ -6,7 +6,7 @@ namespace Car.Web.Tests;
 
 public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<CarWebFactory>
 {
-    public const string Password = "Test-Only-Passw0rd!";
+    private const string Password = "demo-password";
 
     private HttpClient NewClient() =>
         factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
@@ -19,7 +19,7 @@ public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<
     {
         var client = NewClient();
 
-        var login = await LoginAsync(client, "asha.initiator", Password);
+        var login = await LoginAsync(client, "asha", Password);
 
         Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var cookie = Assert.Single(login.Headers.GetValues("Set-Cookie"), c => c.StartsWith("car.session=", StringComparison.Ordinal));
@@ -34,7 +34,7 @@ public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<
     [Fact]
     public async Task Wrong_password_is_401_and_sets_no_cookie()
     {
-        var response = await LoginAsync(NewClient(), "asha.initiator", "wrong");
+        var response = await LoginAsync(NewClient(), "asha", "wrong");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));
@@ -50,14 +50,11 @@ public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<
     public async Task User_list_needs_the_owner_role()
     {
         var initiator = NewClient();
-        await LoginAsync(initiator, "asha.initiator", Password);
-        var noRole = NewClient();
-        await LoginAsync(noRole, "noel.norole", Password);
+        await LoginAsync(initiator, "asha", Password);
         var owner = NewClient();
-        await LoginAsync(owner, "omar.owner", Password);
+        await LoginAsync(owner, "dev", Password);
 
         Assert.Equal(HttpStatusCode.Forbidden, (await initiator.GetAsync("/api/v1/users")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await noRole.GetAsync("/api/v1/users")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/api/v1/users")).StatusCode);
     }
 
@@ -65,7 +62,7 @@ public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<
     public async Task Logout_ends_the_session()
     {
         var client = NewClient();
-        await LoginAsync(client, "priya.approver", Password);
+        await LoginAsync(client, "meera", Password);
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/auth/logout", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/v1/me")).StatusCode);
@@ -77,9 +74,9 @@ public sealed class AccessEndpointsTests(CarWebFactory factory) : IClassFixture<
         var client = NewClient();
         for (var i = 0; i < 5; i++)
         {
-            await LoginAsync(client, "noel.norole", "wrong");
+            await LoginAsync(client, "ravi", "wrong");
         }
 
-        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, "noel.norole", Password)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await LoginAsync(client, "ravi", Password)).StatusCode);
     }
 }

@@ -1,10 +1,15 @@
+using Car.Application.Abstractions;
+
 namespace Car.Infrastructure;
 
 /// <summary>
-/// Adds demo data after the database exists. Run by <see cref="DatabaseInitializer"/> in Development and Testing only.
-/// Seeders must be idempotent (safe to run twice).
+/// One per slice that has starting data (development only). Discovered automatically and run in
+/// <see cref="Order"/>. A seeder must be safe to run twice: check whether its table already has rows.
+/// A seeder may only use its own slice's types, the shared <c>CarRequest</c>, and <c>SeedUsers</c>.
 /// </summary>
 public interface IDataSeeder
 {
-    Task SeedAsync(CancellationToken cancellationToken);
+    int Order { get; }
+
+    Task SeedAsync(IAppDbContext db, CancellationToken cancellationToken);
 }

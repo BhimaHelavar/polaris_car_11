@@ -1,47 +1,25 @@
 using Car.Application.Abstractions;
 using Car.Domain.Access;
-using Car.Domain.Security;
+using Car.Infrastructure.Seeding;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
 
 namespace Car.Infrastructure.Access;
 
-/// <summary>
-/// Creates four synthetic demo users (never real people). The password comes from configuration
-/// (<c>Access:SeedPassword</c>), never from code, and nothing is created when it is empty.
-/// </summary>
-public sealed class AccessSeeder(
-    IAppDbContext db,
-    IPasswordHasher hasher,
-    IConfiguration configuration,
-    ILogger<AccessSeeder> logger)
-    : IDataSeeder
+/// <summary>Four synthetic users: an initiator, two owners and an approver.</summary>
+public sealed class AccessSeeder : IDataSeeder
 {
-    private static readonly (string UserName, string DisplayName, string Role)[] DemoUsers =
-    [
-        ("asha.initiator", "Asha Rao", Roles.Initiator),
-        ("omar.owner", "Omar Khan", Roles.Owner),
-        ("priya.approver", "Priya Nair", Roles.Approver),
-        ("noel.norole", "Noel Das", string.Empty),
-    ];
+    public int Order => 10;
 
-    public async Task SeedAsync(CancellationToken cancellationToken)
+    public async Task SeedAsync(IAppDbContext db, CancellationToken cancellationToken)
     {
-        var password = configuration["Access:SeedPassword"];
-        if (string.IsNullOrWhiteSpace(password))
+        if (await db.Set<AppUser>().AnyAsync(cancellationToken))
         {
-            logger.LogInformation("Access:SeedPassword is not set, so no demo users were created.");
             return;
         }
 
-        var existing = await db.Set<AppUser>().Select(u => u.UserName).ToListAsync(cancellationToken);
-
-        foreach (var (userName, displayName, role) in DemoUsers.Where(d => !existing.Contains(d.UserName)))
+        foreach (var user in SeedUsers.All)
         {
-            db.Set<AppUser>().Add(AppUser.Create(userName, displayName, role, hasher.Hash(password)));
+            db.Set<AppUser>().Add(AppUser.Create(user.UserName, user.DisplayName, user.Role, PasswordHasher.Hash(SeedUsers.DemoPassword), user.Id));
         }
-
-        await db.SaveChangesAsync(cancellationToken);
     }
 }

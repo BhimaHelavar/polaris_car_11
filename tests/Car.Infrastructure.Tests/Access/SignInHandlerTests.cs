@@ -10,12 +10,12 @@ public sealed class SignInHandlerTests : IDisposable
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 4, 10, 0, 0, TimeSpan.Zero);
     private readonly SqliteFixture _fixture = new();
-    private readonly Pbkdf2PasswordHasher _hasher = new(1000);
+    private readonly PasswordHasherAdapter _hasher = new(1000);
 
     public SignInHandlerTests()
     {
         using var db = _fixture.CreateContext();
-        db.Set<AppUser>().Add(AppUser.Create("asha.initiator", "Asha Rao", Roles.Initiator, _hasher.Hash("right-password")));
+        db.Set<AppUser>().Add(AppUser.Create("asha", "Asha Rao", Roles.Initiator, _hasher.Hash("right-password")));
         db.SaveChanges();
     }
 
@@ -31,7 +31,7 @@ public sealed class SignInHandlerTests : IDisposable
     [Fact]
     public async Task Right_password_signs_in_and_ignores_name_case()
     {
-        var result = await SignInAsync("Asha.Initiator", "right-password");
+        var result = await SignInAsync("Asha", "right-password");
 
         Assert.True(result.IsSuccess);
         Assert.Equal(Roles.Initiator, result.Value.Role);
@@ -40,7 +40,7 @@ public sealed class SignInHandlerTests : IDisposable
     [Fact]
     public async Task Wrong_password_and_unknown_user_give_the_same_error()
     {
-        var wrong = await SignInAsync("asha.initiator", "nope");
+        var wrong = await SignInAsync("asha", "nope");
         var unknown = await SignInAsync("nobody", "nope");
 
         Assert.Equal(AccessErrors.InvalidCredentials, wrong.Error);
@@ -51,7 +51,7 @@ public sealed class SignInHandlerTests : IDisposable
     public async Task Blank_input_is_refused_without_a_lookup()
     {
         Assert.Equal(AccessErrors.InvalidCredentials, (await SignInAsync(" ", "x")).Error);
-        Assert.Equal(AccessErrors.InvalidCredentials, (await SignInAsync("asha.initiator", string.Empty)).Error);
+        Assert.Equal(AccessErrors.InvalidCredentials, (await SignInAsync("asha", string.Empty)).Error);
     }
 
     [Fact]
@@ -59,10 +59,10 @@ public sealed class SignInHandlerTests : IDisposable
     {
         for (var i = 0; i < AppUser.MaxFailedAttempts; i++)
         {
-            await SignInAsync("asha.initiator", "nope");
+            await SignInAsync("asha", "nope");
         }
 
-        var result = await SignInAsync("asha.initiator", "right-password");
+        var result = await SignInAsync("asha", "right-password");
 
         Assert.Equal(AccessErrors.Locked, result.Error);
     }
