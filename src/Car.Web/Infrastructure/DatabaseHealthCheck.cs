@@ -1,4 +1,4 @@
-using Car.SharedKernel.Persistence;
+using Car.Infrastructure.Persistence;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Car.Web.Infrastructure;

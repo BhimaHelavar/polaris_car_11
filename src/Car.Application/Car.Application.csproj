@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Application depends on Domain only. EF Core is used as an abstraction (IAppDbContext), never the provider. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Car.Domain\Car.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

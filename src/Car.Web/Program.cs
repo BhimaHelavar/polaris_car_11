@@ -1,5 +1,7 @@
-using Car.SharedKernel.Persistence;
-using Car.Web;
+using Car.Application;
+using Car.Infrastructure;
+using Car.Infrastructure.Persistence;
+using Car.Web.Endpoints;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
@@ -7,12 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddCarPlatform();
 builder.Services.AddCarAuthentication();
-builder.Services.AddCarPersistence(builder.Configuration);
-
-foreach (var module in ModuleCatalog.All)
-{
-    module.ConfigureServices(builder.Services, builder.Configuration);
-}
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
@@ -32,10 +30,7 @@ app.UseAuthorization();
 
 // Every /api/* route is authenticated here, in one place, and again by the fallback policy.
 var api = app.MapGroup("/api/v1").RequireAuthorization();
-foreach (var module in ModuleCatalog.All)
-{
-    module.MapEndpoints(api);
-}
+api.MapEndpointGroups();
 
 // Health endpoints are the only anonymous routes besides the Angular files.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
