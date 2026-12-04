@@ -97,8 +97,14 @@ public class RaiseUseCaseTests(SqliteFixture database) : IClassFixture<SqliteFix
         {
             write.Set<CarRequest>().Add(new CarRequest
             {
-                Id = id, Number = "CAR-0900", Title = "t", Description = "d", Severity = "Minor",
-                InitiatorId = "asha", CreatedAt = Now, Status = CarStatus.Closed,
+                Id = id,
+                Number = "CAR-0900",
+                Title = "t",
+                Description = "d",
+                Severity = "Minor",
+                InitiatorId = "asha",
+                CreatedAt = Now,
+                Status = CarStatus.Closed,
             });
             await write.SaveChangesAsync();
         }
