@@ -15,7 +15,7 @@ public class DashboardTests(SqliteFixture database) : IClassFixture<SqliteFixtur
         await using (var write = database.CreateContext())
         {
             write.Set<CarRequest>().AddRange(
-                Car(first, "CAR-0001", CarStatus.RootCauseAnalysis, "dev", new DateOnly(2026, 12, 1)),
+                NewCar(first, "CAR-0001", CarStatus.RootCauseAnalysis, "dev", new DateOnly(2026, 12, 1)),
                 NewCar(Guid.NewGuid(), "CAR-0002", CarStatus.Verification, "dev", new DateOnly(2026, 12, 20)),
                 NewCar(Guid.NewGuid(), "CAR-0003", CarStatus.Closed, "dev", new DateOnly(2026, 11, 1)),
                 NewCar(Guid.NewGuid(), "CAR-0004", CarStatus.Open, "ravi", new DateOnly(2026, 11, 1)));
