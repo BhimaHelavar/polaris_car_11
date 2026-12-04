@@ -61,9 +61,9 @@ public class RaiseUseCaseTests(SqliteFixture database) : IClassFixture<SqliteFix
         await using var context = database.CreateContext();
         var handler = new ListCarsHandler(context, new FakeUser("asha"));
 
-        var byText = await handler.HandleAsync(new ListCarsQuery(null, "gasket", false), CancellationToken.None);
-        var wrongStatus = await handler.HandleAsync(new ListCarsQuery("Closed", "gasket", false), CancellationToken.None);
-        var other = await new ListCarsHandler(context, new FakeUser("someone")).HandleAsync(new ListCarsQuery(null, "gasket", true), CancellationToken.None);
+        var byText = await handler.HandleAsync(new ListCarsQuery(null, "Gasket", false), CancellationToken.None);
+        var wrongStatus = await handler.HandleAsync(new ListCarsQuery("Closed", "Gasket", false), CancellationToken.None);
+        var other = await new ListCarsHandler(context, new FakeUser("someone")).HandleAsync(new ListCarsQuery(null, "Gasket", true), CancellationToken.None);
 
         Assert.Contains(byText.Value, c => c.Id == created.Id);
         Assert.Empty(wrongStatus.Value);
