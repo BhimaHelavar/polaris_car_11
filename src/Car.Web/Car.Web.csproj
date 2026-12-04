@@ -4,6 +4,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Car.Application\Car.Application.csproj" />
     <ProjectReference Include="..\Car.Infrastructure\Car.Infrastructure.csproj" />
+    <ProjectReference Include="..\Car.Evidence\Car.Evidence.csproj" />
   </ItemGroup>
 
 </Project>

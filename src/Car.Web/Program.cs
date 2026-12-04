@@ -1,4 +1,5 @@
 using Car.Application;
+using Car.Evidence;
 using Car.Infrastructure;
 using Car.Infrastructure.Persistence;
 using Car.Web.Endpoints;
@@ -12,6 +13,7 @@ builder.Services.AddCarPlatform();
 builder.Services.AddCarAuthentication();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddEvidence(builder.Configuration);
 
 var app = builder.Build();
 
@@ -32,6 +34,7 @@ app.UseAuthorization();
 // Every /api/* route is authenticated here, in one place, and again by the fallback policy.
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapEndpointGroups();
+api.MapEvidenceEndpoints();
 
 // Sign-in and sign-out sit outside /api (see IAnonymousEndpointGroup).
 app.MapAnonymousEndpointGroups();
