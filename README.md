@@ -1,6 +1,6 @@
 # CAR in a Day: Polaris-Car-11
 
-Corrective Action Request app for Acme Rockets. Local-only MVP: one ASP.NET Core (.NET 10) host, an Angular 20 client served from the same origin, SQLite, local files.
+Corrective Action Request app for Acme Rockets. Local-only MVP: ASP.NET Core (.NET 10) with Clean Architecture, an Angular 20 client served from the same origin, SQLite, local files.
 
 ## Run it
 Prerequisites: .NET 10 SDK, Node 22, PowerShell.
@@ -9,31 +9,37 @@ Prerequisites: .NET 10 SDK, Node 22, PowerShell.
 ./scripts/run.ps1            # API on https://localhost:5001
 cd client; npm ci; npm start # Angular dev server on http://localhost:4200 (proxies /api)
 ./scripts/check.ps1          # every check CI runs; run before each push
+./scripts/slice-test.ps1 Raise   # fast: only your slice's tests + architecture rules
 ```
 
-## Team ownership: one slice each
-| Slice | Back end | Client | Owns |
+## Architecture (see docs/decisions/0004-clean-architecture.md)
+```
+Car.Web  ->  Car.Infrastructure  ->  Car.Application  ->  Car.Domain
+```
+- **Domain**: entities and business rules. No packages.
+- **Application**: use cases and the interfaces they need (`IAppDbContext`, `ICurrentUser`, `IActivityRecorder`).
+- **Infrastructure**: EF Core/SQLite, files, notification log.
+- **Web**: HTTP endpoints, sign-in, health, and the Angular host.
+
+## Team ownership: one slice each, in every layer
+| Slice | Folders (inside each layer) | Client | Owns |
 |---|---|---|---|
-| Access | `src/Car.Access` | `client/src/app/features/access` | sign-in, session, roles, `/api/v1/me` |
-| Raise | `src/Car.Raise` | `.../features/raise` | create, edit, list, show CARs, CAR numbers |
-| Workflow | `src/Car.Workflow` | `.../features/workflow` | transitions, owner assignment |
-| Evidence | `src/Car.Evidence` | `.../features/evidence` | attachments |
-| Activity | `src/Car.Activity` | `.../features/activity` | history, notifications |
+| Access | `.../Access` | `features/access` | sign-in, session, roles, `/api/v1/me` |
+| Raise | `.../Raise` | `features/raise` | create, edit, list, show CARs, CAR numbers |
+| Workflow | `.../Workflow` | `features/workflow` | transitions, owner assignment |
+| Evidence | `.../Evidence` | `features/evidence` | attachments |
+| Activity | `.../Activity` | `features/activity` | history, notifications |
 
-Shared code: `src/Car.SharedKernel` (small, reviewed by the tech lead) and `client/src/app/{core,shared}`.
-Each slice README states its responsibility and rules. Work only inside your slice; tests in `tests/Car.<Slice>.Tests`.
+"Inside each layer" means `src/Car.Domain/<Slice>`, `src/Car.Application/<Slice>`, `src/Car.Infrastructure/<Slice>` and `src/Car.Web/Endpoints/<Slice>`. Reference example: `Activity` (entity, `GetCarHistory` use case, `ActivityRecorder`, endpoint, test).
 
-## What the skeleton already gives you
-- **Modules**: each slice is one `IModule`; `ModuleCatalog` is the only place that lists them.
-- **Own tables without touching shared code**: add an `IModelContributor` in your slice.
-- **Results, not exceptions** for business failures: `Result<T>` and `Error` map to one ProblemDetails shape (400/403/404/409).
-- **Use cases**: implement `ICommandHandler<TCommand,TResponse>`; register with `AddCommandHandler` to get logging for free (decorator).
-- **History in the same transaction**: inject `IActivityRecorder`, call `Record(...)`, then save once.
-- **Security by default**: fallback policy needs a signed-in user, `/api/v1` group is authorized, cookie auth returns 401/403 (never redirects), security headers, only `/health*` is anonymous.
-- **Guard tests**: `Car.Architecture.Tests` fails if a slice references another slice; `Car.Web.Tests` fails if any `/api` route answers without a session.
-- **Client**: lazy route per slice, `AuthService`, error interceptor (401 to login, 403/409/5xx message), shared `Button`, `FormField`, `StatusBadge`, `PageHeader`, `EmptyState`, `Alert`.
+## Adding a use case (the same five steps for every slice)
+1. **Domain**: entity or rule in `Car.Domain/<Slice>` (pure code, unit test it).
+2. **Application**: command/query record + handler implementing `ICommandHandler<,>` in `Car.Application/<Slice>`. It is registered automatically with logging.
+3. **Infrastructure**: an `IEntityTypeConfiguration<T>` in `Car.Infrastructure/Persistence/Configurations` if you add a table.
+4. **Web**: add a route in `Car.Web/Endpoints/<Slice>/<Slice>Endpoints.cs`. It sits inside the authenticated group.
+5. **Client**: a page under `client/src/app/features/<slice>`.
 
-## Design patterns and where they live
-Module/plugin (`IModule`), Result, Decorator (`LoggingCommandHandler`), Options-style config, Dependency inversion (`ICurrentUser`, `IActivityRecorder`, `TimeProvider`), Open/closed (`IModelContributor`), Guard, Interceptor chain (client).
+## What is already in place
+Result pattern (`Result<T>`/`Error` to ProblemDetails 400/403/404/409), decorator (logging), dependency inversion (ports in Application), automatic registration, fallback-deny authorization and cookie auth returning 401/403, security headers, health checks, architecture tests, endpoint security test, and in the client: lazy route per slice, auth service, error interceptor and shared UI components.
 
 More: [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/decisions](docs/decisions).

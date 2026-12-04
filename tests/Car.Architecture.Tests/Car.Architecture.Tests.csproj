@@ -10,7 +10,6 @@
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
-
   </ItemGroup>
 
   <ItemGroup>
@@ -18,14 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Car.SharedKernel\Car.SharedKernel.csproj" />
-    <ProjectReference Include="..\..\src\Car.Access\Car.Access.csproj" />
-    <ProjectReference Include="..\..\src\Car.Raise\Car.Raise.csproj" />
-    <ProjectReference Include="..\..\src\Car.Workflow\Car.Workflow.csproj" />
-    <ProjectReference Include="..\..\src\Car.Evidence\Car.Evidence.csproj" />
-    <ProjectReference Include="..\..\src\Car.Activity\Car.Activity.csproj" />
+    <ProjectReference Include="..\..\src\Car.Domain\Car.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Car.Application\Car.Application.csproj" />
+    <ProjectReference Include="..\..\src\Car.Infrastructure\Car.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Car.Web\Car.Web.csproj" />
-
   </ItemGroup>
 
 </Project>

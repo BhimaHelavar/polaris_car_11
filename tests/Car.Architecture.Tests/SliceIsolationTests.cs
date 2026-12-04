@@ -1,86 +1,115 @@
 using System.Reflection;
-using Car.Access;
-using Car.Activity;
-using Car.Evidence;
-using Car.Raise;
-using Car.SharedKernel.Modules;
-using Car.Workflow;
+using Car.Domain.Common;
 
 namespace Car.Architecture.Tests;
 
 /// <summary>
-/// These tests protect independent ownership: if one slice references another, the build fails
-/// and the owner finds out before the merge, not after.
+/// Layers hold every slice, so isolation is by namespace: code in <c>Car.Application.Raise</c>
+/// must not use types from <c>Car.Application.Workflow</c>, and so on. This keeps five owners independent.
+/// Shared types belong in <c>Common</c>, <c>Abstractions</c> or <c>Messaging</c>.
 /// </summary>
 public class SliceIsolationTests
 {
-    private static readonly Assembly[] Slices =
+    private static readonly string[] Slices = ["Access", "Raise", "Workflow", "Evidence", "Activity"];
+
+    private static readonly Assembly[] Layers =
     [
-        typeof(AccessModule).Assembly,
-        typeof(RaiseModule).Assembly,
-        typeof(WorkflowModule).Assembly,
-        typeof(EvidenceModule).Assembly,
-        typeof(ActivityModule).Assembly,
+        typeof(Result).Assembly,
+        typeof(Car.Application.DependencyInjection).Assembly,
+        typeof(Car.Infrastructure.DependencyInjection).Assembly,
+        typeof(Program).Assembly,
     ];
 
-    private static readonly string[] SliceNames = Slices.Select(a => a.GetName().Name!).ToArray();
+    private const BindingFlags Declared =
+        BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
     [Fact]
-    public void Slices_never_reference_other_slices()
+    public void A_slice_never_uses_types_from_another_slice()
     {
-        foreach (var slice in Slices)
+        var violations = new List<string>();
+
+        foreach (var type in Layers.SelectMany(a => a.GetTypes()))
         {
-            var self = slice.GetName().Name;
-            var forbidden = slice.GetReferencedAssemblies()
-                .Select(a => a.Name!)
-                .Where(name => SliceNames.Contains(name) && name != self)
-                .ToList();
+            var own = SliceOf(type);
+            if (own is null)
+            {
+                continue;
+            }
 
-            Assert.True(forbidden.Count == 0, $"{self} references {string.Join(", ", forbidden)}");
+            foreach (var used in UsedTypes(type))
+            {
+                var other = SliceOf(used);
+                if (other is not null && other != own)
+                {
+                    violations.Add($"{type.FullName} ({own}) uses {used.FullName} ({other})");
+                }
+            }
         }
+
+        Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
-    [Fact]
-    public void Slices_never_reference_the_web_host()
+    private static string? SliceOf(Type type)
     {
-        foreach (var slice in Slices)
+        var ns = type.Namespace;
+        if (ns is null)
         {
-            var referencesHost = slice.GetReferencedAssemblies().Any(a => a.Name == "Car.Web");
-            Assert.False(referencesHost, $"{slice.GetName().Name} must not reference Car.Web");
+            return null;
         }
+
+        var segments = ns.Split('.');
+        return Slices.FirstOrDefault(s => segments.Contains(s) && segments.Length >= 3 && segments[0] == "Car");
     }
 
-    [Fact]
-    public void Shared_kernel_references_no_slice()
+    private static IEnumerable<Type> UsedTypes(Type type)
     {
-        var kernel = typeof(IModule).Assembly;
+        var found = new List<Type>();
 
-        var forbidden = kernel.GetReferencedAssemblies()
-            .Select(a => a.Name!)
-            .Where(name => name.StartsWith("Car.", StringComparison.Ordinal))
-            .ToList();
-
-        Assert.Empty(forbidden);
-    }
-
-    [Fact]
-    public void Every_slice_exposes_exactly_one_module()
-    {
-        foreach (var slice in Slices)
+        foreach (var field in type.GetFields(Declared))
         {
-            var modules = slice.GetTypes()
-                .Where(t => typeof(IModule).IsAssignableFrom(t) && t is { IsClass: true, IsAbstract: false })
-                .ToList();
-
-            Assert.True(modules.Count == 1, $"{slice.GetName().Name} has {modules.Count} modules");
+            Flatten(field.FieldType, found);
         }
+
+        foreach (var property in type.GetProperties(Declared))
+        {
+            Flatten(property.PropertyType, found);
+        }
+
+        foreach (var constructor in type.GetConstructors(Declared))
+        {
+            foreach (var parameter in constructor.GetParameters())
+            {
+                Flatten(parameter.ParameterType, found);
+            }
+        }
+
+        foreach (var method in type.GetMethods(Declared))
+        {
+            Flatten(method.ReturnType, found);
+            foreach (var parameter in method.GetParameters())
+            {
+                Flatten(parameter.ParameterType, found);
+            }
+        }
+
+        return found;
     }
 
-    [Fact]
-    public void Module_catalog_lists_every_slice()
+    private static void Flatten(Type type, List<Type> into)
     {
-        var registered = Car.Web.ModuleCatalog.All.Select(m => m.GetType().Assembly.GetName().Name).ToHashSet();
+        if (type.HasElementType)
+        {
+            Flatten(type.GetElementType()!, into);
+            return;
+        }
 
-        Assert.Equal(SliceNames.ToHashSet(), registered);
+        into.Add(type);
+        if (type.IsGenericType)
+        {
+            foreach (var argument in type.GetGenericArguments())
+            {
+                Flatten(argument, into);
+            }
+        }
     }
 }

@@ -1,28 +1,48 @@
-# Each slice has one owner. Replace the TODO handles with real GitHub usernames or teams.
-# Changes to shared code, auth, workflow, audit, attachments, notifications and
-# migrations also need a second reviewer (see CONTRIBUTING.md).
+# Each slice has one owner, in every layer. Replace the TODO handles with real GitHub usernames.
+# Shared code (Common, Abstractions, Messaging, Persistence, Web platform) needs the tech lead.
 
-/src/Car.SharedKernel/        TODO-tech-lead
-/src/Car.Web/                 TODO-tech-lead
-/.github/                     TODO-tech-lead
+/src/Car.Domain/Common/            TODO-tech-lead
+/src/Car.Domain/Security/          TODO-tech-lead
+/src/Car.Application/Abstractions/ TODO-tech-lead
+/src/Car.Application/Messaging/    TODO-tech-lead
+/src/Car.Application/DependencyInjection.cs TODO-tech-lead
+/src/Car.Infrastructure/Persistence/CarDbContext.cs TODO-tech-lead
+/src/Car.Infrastructure/DependencyInjection.cs TODO-tech-lead
+/src/Car.Web/Infrastructure/       TODO-tech-lead
+/src/Car.Web/Program.cs            TODO-tech-lead
+/.github/                          TODO-tech-lead
 
-/src/Car.Access/              TODO-owner-access
-/tests/Car.Access.Tests/      TODO-owner-access
+# Access
+/src/Car.Domain/Access/            TODO-owner-access
+/src/Car.Application/Access/       TODO-owner-access
+/src/Car.Infrastructure/Access/    TODO-owner-access
+/src/Car.Web/Endpoints/Access/     TODO-owner-access
+/client/src/app/features/access/   TODO-owner-access
 
-/src/Car.Raise/               TODO-owner-raise
-/tests/Car.Raise.Tests/       TODO-owner-raise
+# Raise
+/src/Car.Domain/Raise/             TODO-owner-raise
+/src/Car.Application/Raise/        TODO-owner-raise
+/src/Car.Infrastructure/Raise/     TODO-owner-raise
+/src/Car.Web/Endpoints/Raise/      TODO-owner-raise
+/client/src/app/features/raise/    TODO-owner-raise
 
-/src/Car.Workflow/            TODO-owner-workflow
-/tests/Car.Workflow.Tests/    TODO-owner-workflow
+# Workflow
+/src/Car.Domain/Workflow/          TODO-owner-workflow
+/src/Car.Application/Workflow/     TODO-owner-workflow
+/src/Car.Infrastructure/Workflow/  TODO-owner-workflow
+/src/Car.Web/Endpoints/Workflow/   TODO-owner-workflow
+/client/src/app/features/workflow/ TODO-owner-workflow
 
-/src/Car.Evidence/            TODO-owner-evidence
-/tests/Car.Evidence.Tests/    TODO-owner-evidence
+# Evidence
+/src/Car.Domain/Evidence/          TODO-owner-evidence
+/src/Car.Application/Evidence/     TODO-owner-evidence
+/src/Car.Infrastructure/Evidence/  TODO-owner-evidence
+/src/Car.Web/Endpoints/Evidence/   TODO-owner-evidence
+/client/src/app/features/evidence/ TODO-owner-evidence
 
-/src/Car.Activity/            TODO-owner-activity
-/tests/Car.Activity.Tests/    TODO-owner-activity
-
-/client/src/app/features/access/    TODO-owner-access
-/client/src/app/features/raise/     TODO-owner-raise
-/client/src/app/features/workflow/  TODO-owner-workflow
-/client/src/app/features/evidence/  TODO-owner-evidence
-/client/src/app/features/activity/  TODO-owner-activity
+# Activity
+/src/Car.Domain/Activity/          TODO-owner-activity
+/src/Car.Application/Activity/     TODO-owner-activity
+/src/Car.Infrastructure/Activity/  TODO-owner-activity
+/src/Car.Web/Endpoints/Activity/   TODO-owner-activity
+/client/src/app/features/activity/ TODO-owner-activity
