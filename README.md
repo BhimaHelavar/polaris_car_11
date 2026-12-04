@@ -35,9 +35,15 @@ Car.Web  ->  Car.Infrastructure  ->  Car.Application  ->  Car.Domain
 ## Adding a use case (the same five steps for every slice)
 1. **Domain**: entity or rule in `Car.Domain/<Slice>` (pure code, unit test it).
 2. **Application**: command/query record + handler implementing `ICommandHandler<,>` in `Car.Application/<Slice>`. It is registered automatically with logging.
-3. **Infrastructure**: an `IEntityTypeConfiguration<T>` in `Car.Infrastructure/Persistence/Configurations` if you add a table.
+3. **Infrastructure**: an `IEntityTypeConfiguration<T>` inside your own `Car.Infrastructure/<Slice>` folder if you add a table, and register services in your `<Slice>Module` (found automatically).
 4. **Web**: add a route in `Car.Web/Endpoints/<Slice>/<Slice>Endpoints.cs`. It sits inside the authenticated group.
 5. **Client**: a page under `client/src/app/features/<slice>`.
+
+## Staying out of each other's way (see docs/decisions/0005-slice-contracts.md)
+- **The CAR** (`CarRequest`, `CarStatus`) is in `Car.Domain/Common`: Raise edits the description fields, Workflow edits status and owner. Other slices use its `Id` only.
+- **Your services** go in your `<Slice>Module` (Infrastructure). **Your tables** go in your own folder. Nobody edits `DependencyInjection.cs` or `CarDbContext.cs`.
+- **Cross-slice needs** use ports: `IUserDirectory` (Access implements), `IActivityRecorder.Record` and `.Notify` (Activity implements).
+- **Screens join** through three panel components with the same inputs (`carId`, `version`): `app-workflow-panel`, `app-evidence-panel`, `app-history-panel`. Raise's CAR detail page places them.
 
 ## What is already in place
 Result pattern (`Result<T>`/`Error` to ProblemDetails 400/403/404/409), decorator (logging), dependency inversion (ports in Application), automatic registration, fallback-deny authorization and cookie auth returning 401/403, security headers, health checks, architecture tests, endpoint security test, and in the client: lazy route per slice, auth service, error interceptor and shared UI components.

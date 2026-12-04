@@ -1,7 +1,7 @@
 # Contributing
 
 ## Rules
-1. **One owner per slice** (see `.github/CODEOWNERS`). Work in your slice's folder in each layer. Do not edit another slice. Need a shared type or port? Ask the tech lead (shared folders: `Common`, `Abstractions`, `Messaging`, `Persistence`).
+1. **One owner per slice** (see `.github/CODEOWNERS`). Work in your slice's folder in each layer. Do not edit another slice. Need a shared type or port? Ask the tech lead (shared folders: `Common` including `CarRequest`, `Abstractions`, `Messaging`, `Persistence`, `IInfrastructureModule`).
 2. **Small PRs** (about 400 changed lines or fewer), branch from `main`, squash merge.
 3. **Run `./scripts/check.ps1` before pushing.** CI runs the same checks and `main` must stay green.
 4. **Tests come from the requirement**, named like `FR10_Owner_cannot_close`. Do not generate tests from your own code.
