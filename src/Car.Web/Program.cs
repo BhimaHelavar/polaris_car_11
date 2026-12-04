@@ -4,6 +4,7 @@ using Car.Infrastructure.Persistence;
 using Car.Web.Endpoints;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,16 +43,19 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Angular routes fall back to index.html. API and health paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api/|health).*$)}", "index.html").AllowAnonymous();
 
-// Create the database (see docs/decisions/0002) and fill it with synthetic data.
-// Development and Testing only; seeders are safe to run again.
-if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+// Create the database (see docs/decisions/0002) and fill it with synthetic data. Seeders are safe to run again.
+// Runs in Development and Testing, and in any environment when Database:SeedOnStart is true (the local default).
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing") || app.Configuration.GetValue<bool>("Database:SeedOnStart"))
 {
     using (var scope = app.Services.CreateScope())
     {
-        scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
+        var db = scope.ServiceProvider.GetRequiredService<CarDbContext>();
+        db.Database.EnsureCreated();
+        app.Logger.LogInformation("Database {Database} is ready.", db.Database.GetDbConnection().Database);
     }
 
     await app.Services.SeedDevelopmentDataAsync();
+    app.Logger.LogInformation("Seed data is in place.");
 }
 
 app.Run();
