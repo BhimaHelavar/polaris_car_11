@@ -2,6 +2,7 @@ using Car.Domain.Access;
 using Car.Infrastructure.Access;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Primitives;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Car.Infrastructure.Tests.Access;
@@ -14,9 +15,7 @@ public sealed class AccessSeederTests : IDisposable
 
     private async Task SeedAsync(string? password)
     {
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["Access:SeedPassword"] = password })
-            .Build();
+        var config = new FakeConfiguration(password);
         await using var db = _fixture.CreateContext();
         await new AccessSeeder(db, new Pbkdf2PasswordHasher(1000), config, NullLogger<AccessSeeder>.Instance)
             .SeedAsync(CancellationToken.None);
@@ -39,5 +38,20 @@ public sealed class AccessSeederTests : IDisposable
 
         await using var db = _fixture.CreateContext();
         Assert.Equal(0, await db.Set<AppUser>().CountAsync());
+    }
+
+    private sealed class FakeConfiguration(string? seedPassword) : IConfiguration
+    {
+        public string? this[string key]
+        {
+            get => key == "Access:SeedPassword" ? seedPassword : null;
+            set => throw new NotSupportedException();
+        }
+
+        public IEnumerable<IConfigurationSection> GetChildren() => [];
+
+        public IChangeToken GetReloadToken() => throw new NotSupportedException();
+
+        public IConfigurationSection GetSection(string key) => throw new NotSupportedException();
     }
 }
