@@ -46,6 +46,12 @@ if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
     scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
 }
 
+// Development only: fill every table with synthetic starting data (safe to run again).
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.SeedDevelopmentDataAsync();
+}
+
 app.Run();
 
 public partial class Program

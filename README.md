@@ -39,6 +39,17 @@ Car.Web  ->  Car.Infrastructure  ->  Car.Application  ->  Car.Domain
 4. **Web**: add a route in `Car.Web/Endpoints/<Slice>/<Slice>Endpoints.cs`. It sits inside the authenticated group.
 5. **Client**: a page under `client/src/app/features/<slice>`.
 
+## Seed data (Development only)
+On startup in Development, every table is filled with synthetic data (safe to run again; delete `car.db` after model changes). Each slice has its own seeder: `Access` 4 users, `Raise` 5 CARs plus the number counter, `Evidence` 3 attachment rows (no real files), `Activity` history and notifications that match the CARs.
+
+| User | Role | Password (dev only) |
+|---|---|---|
+| asha | Initiator | `demo-password` |
+| dev, ravi | Owner | `demo-password` |
+| meera | Approver | `demo-password` |
+
+To seed more, add a class implementing `IDataSeeder` in your own slice folder; it is found automatically.
+
 ## Staying out of each other's way (see docs/decisions/0005-slice-contracts.md)
 - **The CAR** (`CarRequest`, `CarStatus`) is in `Car.Domain/Common`: Raise edits the description fields, Workflow edits status and owner. Other slices use its `Id` only.
 - **Your services** go in your `<Slice>Module` (Infrastructure). **Your tables** go in your own folder. Nobody edits `DependencyInjection.cs` or `CarDbContext.cs`.
