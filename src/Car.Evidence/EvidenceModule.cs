@@ -2,6 +2,7 @@ using Car.Application;
 using Car.Evidence.Application;
 using Car.Evidence.Endpoints;
 using Car.Evidence.Infrastructure;
+using Car.Infrastructure;
 using Car.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,7 @@ public static class EvidenceModule
             throw new InvalidOperationException("Evidence:StorePath must not be inside wwwroot.");
         }
 
+        services.AddScoped<IDataSeeder, EvidenceSeeder>();
         services.AddSingleton<IFileStore>(_ => new LocalFileStore(folder));
 
         // Adds the Attachments table to the shared CarDbContext without editing it.
