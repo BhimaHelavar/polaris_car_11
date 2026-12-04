@@ -21,14 +21,16 @@ jobs:
     name: Back end (format, build, test)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      - name: Restore
+        run: dotnet restore Car.slnx --verbosity normal
       - name: Format check
-        run: dotnet format Car.slnx --verify-no-changes --verbosity minimal
+        run: dotnet format Car.slnx --no-restore --verify-no-changes --verbosity minimal
       - name: Build
-        run: dotnet build Car.slnx -c Release
+        run: dotnet build Car.slnx -c Release --no-restore
       - name: Test (includes slice isolation and endpoint security)
         run: dotnet test Car.slnx -c Release --no-build --collect:"XPlat Code Coverage" --results-directory TestResults
       - name: Vulnerable packages
@@ -48,8 +50,8 @@ jobs:
       run:
         working-directory: client
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -65,9 +67,9 @@ jobs:
     name: No secrets in code
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,7 +1,5 @@
-using Car.SharedKernel.Abstractions;
-using Car.SharedKernel.Persistence;
+using Car.Application.Abstractions;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.EntityFrameworkCore;
 
 namespace Car.Web.Infrastructure;
 
@@ -35,15 +33,6 @@ public static class ServiceCollectionExtensions
                 .RequireAuthenticatedUser()
                 .Build());
 
-        return services;
-    }
-
-    public static IServiceCollection AddCarPersistence(this IServiceCollection services, IConfiguration configuration)
-    {
-        var connectionString = configuration.GetConnectionString("Car")
-            ?? throw new InvalidOperationException("ConnectionStrings:Car is not configured.");
-
-        services.AddDbContext<CarDbContext>(options => options.UseSqlite(connectionString));
         return services;
     }
 

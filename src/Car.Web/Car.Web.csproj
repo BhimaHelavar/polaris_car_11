@@ -1,16 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <!-- Web is the composition root: the only project that references Infrastructure. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Car.SharedKernel\Car.SharedKernel.csproj" />
-    <ProjectReference Include="..\Car.Access\Car.Access.csproj" />
-    <ProjectReference Include="..\Car.Raise\Car.Raise.csproj" />
-    <ProjectReference Include="..\Car.Workflow\Car.Workflow.csproj" />
-    <ProjectReference Include="..\Car.Evidence\Car.Evidence.csproj" />
-    <ProjectReference Include="..\Car.Activity\Car.Activity.csproj" />
+    <ProjectReference Include="..\Car.Application\Car.Application.csproj" />
+    <ProjectReference Include="..\Car.Infrastructure\Car.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

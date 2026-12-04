@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Car.SharedKernel.Abstractions;
+using Car.Application.Abstractions;
 
 namespace Car.Web.Infrastructure;
 

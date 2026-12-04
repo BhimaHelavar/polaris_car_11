@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
@@ -28,8 +29,11 @@ public sealed class CarWebFactory : WebApplicationFactory<Program>
 }
 
 /// <summary>Hard gate G1: no anonymous access to any /api route, now and for every future route.</summary>
-public class EndpointSecurityTests(CarWebFactory factory) : IClassFixture<CarWebFactory>
+public partial class EndpointSecurityTests(CarWebFactory factory) : IClassFixture<CarWebFactory>
 {
+    [GeneratedRegex(@"\{[^}]+\}")]
+    private static partial Regex RouteParameter();
+
     [Fact]
     public async Task Every_api_route_returns_401_without_a_session()
     {
@@ -44,9 +48,7 @@ public class EndpointSecurityTests(CarWebFactory factory) : IClassFixture<CarWeb
 
         foreach (var route in routes)
         {
-            var path = route.RoutePattern.RawText!
-                .Replace("{id}", Guid.NewGuid().ToString())
-                .Replace("{aid}", Guid.NewGuid().ToString());
+            var path = RouteParameter().Replace(route.RoutePattern.RawText!, _ => Guid.NewGuid().ToString());
 
             foreach (var verb in route.Metadata.OfType<HttpMethodMetadata>().SelectMany(m => m.HttpMethods))
             {
