@@ -1,6 +1,5 @@
 using Car.Application;
 using Car.Infrastructure;
-using Car.Infrastructure.Persistence;
 using Car.Web.Endpoints;
 using Car.Web.Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -32,6 +31,9 @@ app.UseAuthorization();
 var api = app.MapGroup("/api/v1").RequireAuthorization();
 api.MapEndpointGroups();
 
+// Sign-in and sign-out sit outside /api (see IAnonymousEndpointGroup).
+app.MapAnonymousEndpointGroups();
+
 // Health endpoints are the only anonymous routes besides the Angular files.
 app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") }).AllowAnonymous();
@@ -39,11 +41,10 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check 
 // Angular routes fall back to index.html. API and health paths never do.
 app.MapFallbackToFile("{*path:regex(^(?!api/|health).*$)}", "index.html").AllowAnonymous();
 
-// Temporary: the first slice that adds migrations replaces this (see docs/decisions/0002).
+// Create the database and demo data. Development and Testing only; see docs/decisions/0002.
 if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
 {
-    using var scope = app.Services.CreateScope();
-    scope.ServiceProvider.GetRequiredService<CarDbContext>().Database.EnsureCreated();
+    await app.Services.InitializeDatabaseAsync();
 }
 
 app.Run();

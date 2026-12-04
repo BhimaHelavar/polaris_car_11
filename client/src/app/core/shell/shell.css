@@ -28,3 +28,17 @@ main {
   max-width: 72rem;
   margin: 0 auto;
 }
+.spacer {
+  flex: 1;
+}
+.signout {
+  font: inherit;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+.signout:focus-visible {
+  outline: 2px solid var(--accent);
+}

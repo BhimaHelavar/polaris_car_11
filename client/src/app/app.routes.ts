@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth/auth.guard';
 
 export interface NavItem {
   readonly path: string;
@@ -21,20 +22,24 @@ export const routes: Routes = [
   },
   {
     path: 'cars',
+    canActivate: [authGuard],
     loadChildren: () => import('./features/raise/raise.routes').then((m) => m.RAISE_ROUTES),
   },
   {
     path: 'workflow',
+    canActivate: [authGuard],
     loadChildren: () =>
       import('./features/workflow/workflow.routes').then((m) => m.WORKFLOW_ROUTES),
   },
   {
     path: 'evidence',
+    canActivate: [authGuard],
     loadChildren: () =>
       import('./features/evidence/evidence.routes').then((m) => m.EVIDENCE_ROUTES),
   },
   {
     path: 'activity',
+    canActivate: [authGuard],
     loadChildren: () =>
       import('./features/activity/activity.routes').then((m) => m.ACTIVITY_ROUTES),
   },

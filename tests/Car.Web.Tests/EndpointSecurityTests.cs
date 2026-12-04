@@ -15,6 +15,8 @@ public sealed class CarWebFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Car", $"Data Source={_dbPath}");
+        builder.UseSetting("Access:SeedPassword", AccessEndpointsTests.Password);
+        builder.UseSetting("Access:PasswordIterations", "1000");
     }
 
     protected override void Dispose(bool disposing)
