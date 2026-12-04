@@ -1,5 +1,4 @@
 using Car.Application.Abstractions;
-using Car.Infrastructure.Activity;
 using Car.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +15,17 @@ public static class DependencyInjection
 
         services.AddDbContext<CarDbContext>(options => options.UseSqlite(connectionString));
         services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<CarDbContext>());
-        services.AddScoped<IActivityRecorder, ActivityRecorder>();
+
+        var modules = typeof(DependencyInjection).Assembly.GetTypes()
+            .Where(t => t is { IsClass: true, IsAbstract: false } && typeof(IInfrastructureModule).IsAssignableFrom(t))
+            .OrderBy(t => t.Name, StringComparer.Ordinal)
+            .Select(t => (IInfrastructureModule)Activator.CreateInstance(t)!);
+
+        foreach (var module in modules)
+        {
+            module.Register(services, configuration);
+        }
+
         return services;
     }
 }

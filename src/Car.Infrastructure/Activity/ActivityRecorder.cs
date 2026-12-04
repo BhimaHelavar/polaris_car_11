@@ -24,4 +24,16 @@ public sealed class ActivityRecorder(IAppDbContext db, ICurrentUser user, TimePr
             Comment = entry.Comment,
         });
     }
+
+    public void Notify(string userId, Guid carId, string message)
+    {
+        db.Set<Notification>().Add(new Notification
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            CarId = carId,
+            Message = message,
+            CreatedAt = clock.GetUtcNow(),
+        });
+    }
 }
