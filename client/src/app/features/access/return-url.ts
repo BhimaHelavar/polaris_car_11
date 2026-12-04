@@ -8,5 +8,5 @@ export function safeReturnUrl(candidate: string | null): string {
   ) {
     return candidate;
   }
-  return '/cars';
+  return '/dashboard';
 }

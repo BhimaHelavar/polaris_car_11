@@ -6,12 +6,12 @@ describe('safeReturnUrl', () => {
   });
 
   it('falls back to the CAR list when nothing was asked for', () => {
-    expect(safeReturnUrl(null)).toBe('/cars');
+    expect(safeReturnUrl(null)).toBe('/dashboard');
   });
 
   it('refuses addresses that leave the app', () => {
-    expect(safeReturnUrl('https://evil.example')).toBe('/cars');
-    expect(safeReturnUrl('//evil.example')).toBe('/cars');
-    expect(safeReturnUrl('/\\evil.example')).toBe('/cars');
+    expect(safeReturnUrl('https://evil.example')).toBe('/dashboard');
+    expect(safeReturnUrl('//evil.example')).toBe('/dashboard');
+    expect(safeReturnUrl('/\\evil.example')).toBe('/dashboard');
   });
 });
